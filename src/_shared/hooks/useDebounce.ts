@@ -1,4 +1,4 @@
-import React from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type UseDebounceOptions<TArgs extends unknown[]> = {
   delayInMilliseconds?: number;
@@ -7,11 +7,11 @@ type UseDebounceOptions<TArgs extends unknown[]> = {
 
 export const useDebounce = <TArgs extends unknown[]>({
   delayInMilliseconds = 500,
-  func
+  func,
 }: UseDebounceOptions<TArgs>) => {
-  const debounceTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const debouncedFunc = React.useCallback(
+  const debouncedFunc = useCallback(
     (...args: TArgs) => {
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
@@ -22,15 +22,19 @@ export const useDebounce = <TArgs extends unknown[]>({
         delayInMilliseconds
       );
     },
-    [delayInMilliseconds, func]
+    [delayInMilliseconds, func],
   );
 
-  const clearDebounceTimer = () => {
+  const clearDebounceTimer = useCallback(() => {
     if (debounceTimer.current) {
       clearTimeout(debounceTimer.current);
       debounceTimer.current = null;
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    return () => clearDebounceTimer();
+  }, [clearDebounceTimer]);
 
   return { debouncedFunc, clearDebounceTimer };
 };
